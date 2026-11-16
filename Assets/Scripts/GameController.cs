@@ -23,6 +23,13 @@ public class GameController : MonoBehaviour
     private static Vector3 initBallPosition = new Vector3(0f, 1.1f, 0f);
     private static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
 
+    //public variables making the variables read only and can't change them but accessible
+    public static int Team0Goals => team0Goals;
+    public static int Team1Goals => team1Goals;
+    public static int Round => round;
+    public static int Turn => turn;
+
+
     void Start()
     {
         ball = GameObject.Find("Ball");
