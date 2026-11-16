@@ -11,7 +11,7 @@ public class GameController : MonoBehaviour
 
     void Start()
     {
-        ball = GameObject.Find("ball");
+        ball = GameObject.Find("Ball");
         team0Goals = 0;
         team1Goals = 0;
         round = 0;
