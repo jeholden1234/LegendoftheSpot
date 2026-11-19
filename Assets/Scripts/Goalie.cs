@@ -1,23 +1,48 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class Goalie : MonoBehaviour
 {
     private static Vector3 startPos = new Vector3(0f, 1.6f, 11f);
     private static GameObject goalkeeper;
     private static bool saving = false;
+    private Vector3 moveDirection;
+    private static float speed = 5f;
     private CharacterController controller;
+    private InputSystem_Actions inputActions;
+
+    private void Awake() {
+        controller = GetComponent<CharacterController>();
+        inputActions = new InputSystem_Actions();
+    }
+
+    private void OnEnable() {
+        inputActions.Player.Enable();
+        inputActions.Player.Move.performed += OnMove;
+        inputActions.Player.Move.canceled += ctx => moveDirection = Vector3.zero;
+    }
+
+    private void OnDisable() {
+        inputActions.Player.Move.performed -= OnMove;
+        inputActions.Player.Disable();
+    }
+
+    private void OnMove(InputAction.CallbackContext context) {
+        Vector2 input = context.ReadValue<Vector2>();
+        moveDirection = new Vector3(input.x, 0, input.y);
+    }
 
     void Start() {
         goalkeeper = GameObject.Find("Goalie");
-        controller = GetComponent<CharacterController>();
         CallGoalie(0);
     }
     
     void FixedUpdate() {
         if(saving) {
-            float moveX = Input.GetAxis("Horizontal");
-            Vector3 move = new Vector3(moveX, 0, 0);
-            controller.Move(move * 1f * Time.deltaTime);
+            if (moveDirection != Vector3.zero) {
+                Vector3 move = transform.right * moveDirection.x + transform.forward * moveDirection.z;
+                controller.Move(move * speed * Time.deltaTime);
+            }
         }
     }
 
