@@ -12,14 +12,11 @@ public class GameSavedData {
 
 public class GameController : MonoBehaviour
 {
-    private static GameObject ball;
     private static int team0Goals;
     private static int team1Goals;
     private static int round;
     private static int turn;
-    private static Vector3 initBallPosition = new Vector3(0f, 1.1f, 0f);
     private static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
-
     //public variables making the variables read only and can't change them but accessible
     public static int Team0Goals => team0Goals;
     public static int Team1Goals => team1Goals;
@@ -29,19 +26,18 @@ public class GameController : MonoBehaviour
 
     void Start()
     {
-        ball = GameObject.Find("Ball");
         team0Goals = 0;
         team1Goals = 0;
         round = 0;
         loadExistingGame();
+        Goalie.CallGoalie(turn);
+        PenaltyTaker.CallPenaltyTaker(turn);
     }
-
 
     //Saves the game when the player closes the game
     void onApplicationQuit() {
         saveGame();
     }
-
 
     private void loadExistingGame() {
         if (!File.Exists(SavePath)) return;
@@ -65,9 +61,7 @@ public class GameController : MonoBehaviour
         Debug.Log("Saved game to " + SavePath);
     }
 
-
     private static void switchTurn() {
-        ball.transform.position = initBallPosition;
         if(turn == 0) {
             turn = 1;
         } else if(turn == 1) {
@@ -75,6 +69,7 @@ public class GameController : MonoBehaviour
             round++;
         }
         Goalie.CallGoalie(turn);
+        PenaltyTaker.CallPenaltyTaker(turn);
     }
 
     private static void addGoal(int team) {
@@ -85,8 +80,12 @@ public class GameController : MonoBehaviour
         }
     }
 
-    public static void goalDetected() {
+    public static void GoalDetected() {
         addGoal(turn);
+        switchTurn();
+    }
+
+    public static void GoalMissed() {
         switchTurn();
     }
 }

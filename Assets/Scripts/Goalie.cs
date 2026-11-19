@@ -34,7 +34,6 @@ public class Goalie : MonoBehaviour
 
     void Start() {
         goalkeeper = GameObject.Find("Goalie");
-        CallGoalie(0);
     }
     
     void FixedUpdate() {
