@@ -1,8 +1,9 @@
 using System.IO;
-using UnityEditor.Overlays;
 using UnityEngine;
+using UnityEngine.UI;
 
 [System.Serializable]
+
 public class GameSavedData {
     public int team0Goals;
     public int team1Goals;
@@ -35,7 +36,8 @@ public class GameController : MonoBehaviour
     }
 
     //Saves the game when the player closes the game
-    void onApplicationQuit() {
+    void OnApplicationQuit() {
+
         saveGame();
     }
 
