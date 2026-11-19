@@ -10,9 +10,6 @@ public class GameSavedData {
     public int turn;
 }
 
-
-
-
 public class GameController : MonoBehaviour
 {
     private static GameObject ball;
@@ -46,9 +43,6 @@ public class GameController : MonoBehaviour
     }
 
 
-
-
-    // TODO: check local file for json information about existing game
     private void loadExistingGame() {
         if (!File.Exists(SavePath)) return;
         GameSavedData data = JsonUtility.FromJson<GameSavedData>(File.ReadAllText(SavePath));
@@ -59,7 +53,6 @@ public class GameController : MonoBehaviour
         Debug.Log("Loaded game from " + SavePath);
     }
 
-    // TODO: save the game when the player closes the game (or autosave/save game button?)
     private void saveGame() {
         GameSavedData data = new GameSavedData
         {
@@ -81,6 +74,7 @@ public class GameController : MonoBehaviour
             turn = 0;
             round++;
         }
+        Goalie.CallGoalie(turn);
     }
 
     private static void addGoal(int team) {
