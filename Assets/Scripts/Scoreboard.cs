@@ -11,4 +11,6 @@ public class Scoreboard : MonoBehaviour
         roundText.text = "Round " + (GameController.Round + 1) + " of 5";
         scoreText.text = "Team 0: " + GameController.Team0Goals + "  -  Team 1: " + GameController.Team1Goals;
     }
+
+
 }
