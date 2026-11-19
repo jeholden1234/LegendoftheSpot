@@ -25,7 +25,7 @@ public class PauseMenu : MonoBehaviour
 
     public void RestartGame()
     {
-        GameController.restartMatch();
+        GameController.RestartMatch();
         SetPaused(false);
     }
 

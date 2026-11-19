@@ -60,7 +60,6 @@ public class GameController : MonoBehaviour
             turn = turn
         };
         File.WriteAllText(SavePath, JsonUtility.ToJson(data, true));
-        Debug.Log("Saved game to " + SavePath);
     }
 
     private static void switchTurn() {
@@ -89,5 +88,14 @@ public class GameController : MonoBehaviour
 
     public static void GoalMissed() {
         switchTurn();
+    }
+
+    public static void RestartMatch() {
+        team0Goals = 0;
+        team1Goals = 0;
+        round = 0;
+        turn = 0;
+        Goalie.CallGoalie(turn);
+        PenaltyTaker.CallPenaltyTaker(turn);
     }
 }

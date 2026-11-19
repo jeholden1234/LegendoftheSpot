@@ -11,10 +11,22 @@ public class PenaltyTaker : MonoBehaviour
         inputActions.Player.Jump.performed += OnJumpPerformed;
     }
 
+    private void OnEnable()
+    {
+        inputActions.Player.Jump.performed += OnJumpPerformed;
+        inputActions.Player.Enable();
+    }
+
+    private void OnDisable()
+    {
+        inputActions.Player.Jump.performed -= OnJumpPerformed;
+        inputActions.Player.Disable();
+    }
+
     private void OnJumpPerformed(InputAction.CallbackContext context)
     {
         if(shooting) {
-
+            BallMovement.SetBallMovement(true);
         }
     }
 
@@ -29,11 +41,11 @@ public class PenaltyTaker : MonoBehaviour
 
     private static void PlayerShot() {
         shooting = true;
-        GoalDetection.Shot();
+        BallMovement.SetBallMovement(false);
     }
 
     private static void RandomShot() {
         shooting = false;
-        GoalDetection.Shot();
+        BallMovement.SetBallMovement(true);
     }
 }

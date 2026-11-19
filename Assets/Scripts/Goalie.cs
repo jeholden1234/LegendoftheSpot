@@ -33,7 +33,7 @@ public class Goalie : MonoBehaviour
     }
 
     void Start() {
-        goalkeeper = GameObject.Find("Goalie");
+        
     }
     
     void FixedUpdate() {
@@ -46,6 +46,7 @@ public class Goalie : MonoBehaviour
     }
 
     public static void CallGoalie(int turn) {
+        goalkeeper = GameObject.Find("Goalie");
         goalkeeper.transform.position = startPos;
         if(turn == 0) {
             RandomSave();
