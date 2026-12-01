@@ -5,17 +5,29 @@ public class BallMovement : MonoBehaviour
     private static Vector3 initBallPosition = new Vector3(0f, 1.1f, 0f);
     private static GameObject ball;
     private static bool movement = true;
+    private static bool intialShot = false;
     private static Rigidbody rb;
+    private static float curve = 0f;
+    private static Vector3 shot = new Vector3(0f, 0f, 0f);
     
     void Awake() {
         ball = GameObject.Find("Ball");
         rb = ball.GetComponent<Rigidbody>();
     }
+
     void FixedUpdate()
     {
         if(movement) {
-            rb.AddForce(transform.forward * 5f, ForceMode.Force);
+            if(intialShot) {
+                rb.AddForce(shot, ForceMode.Force);
+                intialShot = false;
+            }
+            rb.AddForce(new Vector3(curve, 0f, 0f), ForceMode.Force);
         }
+    }
+
+    void OnCollisionEnter(Collision other) {
+        curve = 0f;
     }
 
     public static void ResetBall() {
@@ -25,9 +37,12 @@ public class BallMovement : MonoBehaviour
         rb.angularVelocity = Vector3.zero;
     }
 
-    public static void SetBallMovement(bool set) {
+    public static void SetBallMovement(bool set, Vector3 shotType, float ballCurve) {
+        curve = ballCurve;
+        shot = shotType;
         movement = set;
         if(set) {
+            intialShot = true;
             GoalDetection.Shot();
         }
     }

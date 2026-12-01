@@ -26,7 +26,7 @@ public class PenaltyTaker : MonoBehaviour
     private void OnJumpPerformed(InputAction.CallbackContext context)
     {
         if(shooting) {
-            BallMovement.SetBallMovement(true);
+            BallMovement.SetBallMovement(true, new Vector3(Random.Range(-250f, 250f), Random.Range(10f, 150f), Random.Range(250f, 1500f)), Random.Range(-5f, 5f));
         }
     }
 
@@ -41,11 +41,11 @@ public class PenaltyTaker : MonoBehaviour
 
     private static void PlayerShot() {
         shooting = true;
-        BallMovement.SetBallMovement(false);
+        BallMovement.SetBallMovement(false, new Vector3(0f, 0f, 0f), 0f);
     }
 
     private static void RandomShot() {
         shooting = false;
-        BallMovement.SetBallMovement(true);
+        BallMovement.SetBallMovement(true, new Vector3(Random.Range(-300f, 300f), Random.Range(10f, 300f), Random.Range(250f, 1500f)), Random.Range(-5f, 5f));
     }
 }
