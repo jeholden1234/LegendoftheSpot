@@ -30,6 +30,12 @@ public class BallMovement : MonoBehaviour
         curve = 0f;
     }
 
+    void OnTriggerEnter(Collider other) {
+        if(other.gameObject.name == "missHitbox") {
+            GameController.GoalMissed();
+        }
+    }
+
     public static void ResetBall() {
         
         ball.transform.position = initBallPosition;

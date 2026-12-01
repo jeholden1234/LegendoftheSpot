@@ -31,6 +31,6 @@ public class GoalDetection : MonoBehaviour
         if(other == ball) {
             scored = true;
             GameController.GoalDetected();
-        } 
+        }
     }
 }

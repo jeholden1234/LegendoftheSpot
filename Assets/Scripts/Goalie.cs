@@ -31,10 +31,6 @@ public class Goalie : MonoBehaviour
         Vector2 input = context.ReadValue<Vector2>();
         moveDirection = new Vector3(input.x, 0, input.y);
     }
-
-    void Start() {
-        
-    }
     
     void FixedUpdate() {
         if(saving) {

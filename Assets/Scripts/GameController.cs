@@ -24,7 +24,6 @@ public class GameController : MonoBehaviour
     public static int Round => round;
     public static int Turn => turn;
 
-
     void Start()
     {
         team0Goals = 0;
@@ -71,6 +70,7 @@ public class GameController : MonoBehaviour
         }
         Goalie.CallGoalie(turn);
         PenaltyTaker.CallPenaltyTaker(turn);
+        CheckPenaltyShootoutStatus();
     }
 
     private static void addGoal(int team) {
@@ -97,5 +97,28 @@ public class GameController : MonoBehaviour
         turn = 0;
         Goalie.CallGoalie(turn);
         PenaltyTaker.CallPenaltyTaker(turn);
+    }
+
+    private static void CheckPenaltyShootoutStatus() {
+        if(round < 5) {
+            int team0 = 5 - round;
+            int team1 = 5 - round;
+            if(team0Goals > team1Goals + team1 || team1Goals > team0Goals + team0) {
+                // TODO: real game ending screen
+                Debug.Log("Game over...\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
+                RestartMatch();
+                return;
+            }
+        } else {
+            if(round > 5) {
+                // TODO: label sudden death
+                if(team0Goals != team1Goals) {
+                    // TODO: real game ending screen
+                    Debug.Log("Game over...\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
+                    RestartMatch();
+                    return;
+                }
+            }
+        }
     }
 }
