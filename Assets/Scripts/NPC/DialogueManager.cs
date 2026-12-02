@@ -5,7 +5,7 @@ using TMPro;
 
 public class DialogueManager : MonoBehaviour
 {
-    // Allows other scripts to access the DialogueManager.
+    // allows other scripts to access the DialogueManager
     public static DialogueManager Instance { get; private set; }
 
     // These five fields will appear in the Unity Inspector.
@@ -15,7 +15,7 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private Transform choicesContainer;
     [SerializeField] private Button choiceButtonPrefab;
 
-    // Tracks the NPC and dialogue currently being used.
+    // tracks the NPC and dialogue currently being used
     private NPCController activeNPC;
     private NPCData activeData;
     private int currentNodeIndex;
@@ -27,11 +27,11 @@ public class DialogueManager : MonoBehaviour
 
     private void Start()
     {
-        // Hide dialogue until the player interacts.
+        // hide dialogue until the player interacts
         dialoguePanel.SetActive(false);
     }
 
-    // Starts a conversation with an NPC.
+    // Starts a conversation with an NPC
     public void StartConversation(NPCController npc, NPCData data)
     {
         if (data == null || data.dialogueNodes == null ||
@@ -51,7 +51,7 @@ public class DialogueManager : MonoBehaviour
         DisplayNode();
     }
 
-    // Displays the current dialogue and its choices.
+    // displays the current dialogue and its choices
     private void DisplayNode()
     {
         DialogueNode node = activeData.dialogueNodes[currentNodeIndex];
@@ -59,27 +59,27 @@ public class DialogueManager : MonoBehaviour
         npcNameText.text = activeData.npcName;
         dialogueText.text = node.dialogueText;
 
-        // Remove buttons from the previous dialogue.
+        // remove buttons from the previous dialogue
         foreach (Transform child in choicesContainer)
         {
             Destroy(child.gameObject);
         }
 
-        // Add a finish button if there are no more choices.
+        // Add a finish button if there are no more choices
         if (node.choices == null || node.choices.Count == 0)
         {
             CreateButton("Finish Conversation", -1);
             return;
         }
 
-        // Create a button for each dialogue choice.
+        // create a button for each dialogue choice
         foreach (DialogueChoice choice in node.choices)
         {
             CreateButton(choice.choiceText, choice.nextNodeIndex);
         }
     }
 
-    // Creates a button and assigns its next dialogue node.
+    // creates a button and assigns its next dialogue node
     private void CreateButton(string buttonText, int nextIndex)
     {
         Button button = Instantiate(choiceButtonPrefab, choicesContainer);
@@ -97,7 +97,7 @@ public class DialogueManager : MonoBehaviour
             () => SelectChoice(selectedIndex));
     }
 
-    // Handles the player's selected response.
+    // handles the players selected response
     private void SelectChoice(int nextIndex)
     {
         if (nextIndex < 0)
@@ -117,7 +117,7 @@ public class DialogueManager : MonoBehaviour
         DisplayNode();
     }
 
-    // Ends the conversation.
+    // ends the conversation
     private void EndConversation()
     {
         if (activeNPC != null)
