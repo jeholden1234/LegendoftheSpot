@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NPCData
   npcName: 
   dialogueNodes:
-  - dialogueText: Welcome to Legend of the Spot! Ready to learn how to play?
+  - dialogueText: Welcome to Legend of the Spot! Would you like me to show you around?
     choices:
-    - choiceText: Teach me how to shoot
+    - choiceText: Yes, show me around!
       nextNodeIndex: 1
-    - choiceText: I'm ready to play
+    - choiceText: No thanks, I'm ready!
       nextNodeIndex: 2
-  - dialogueText: Hold SPACE to build power and release at the right moment. Choose your target carefully!
+  - dialogueText: Click PLAY to start a game, click TRAINING to practice, and press ESCAPE during gameplay to open the pause menu.
     choices:
     - choiceText: Got it!
       nextNodeIndex: 2
