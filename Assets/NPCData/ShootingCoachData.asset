@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c64b90610cbaee34eac013037db20f92, type: 3}
+  m_Name: ShootingCoachData
+  m_EditorClassIdentifier: Assembly-CSharp::NPCData
+  npcName: Shooting Coach
+  dialogueNodes:
+  - dialogueText: 'Welcome to Shooting Training! Do you need any help with shooting? '
+    choices:
+    - choiceText: Yes, teach me everything!
+      nextNodeIndex: 1
+    - choiceText: No thanks, I'm ready!
+      nextNodeIndex: 2
+  - dialogueText: Wait for the shot indicator to go to a spot you would like to shoot towards, then press SPACEBAR to shoot. Your shot will have random curve and power.
+    choices:
+    - choiceText: Got it!
+      nextNodeIndex: 2
+  - dialogueText: I'm expecting great things out of your foot now!
+    choices: []

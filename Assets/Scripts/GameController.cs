@@ -23,15 +23,41 @@ public class GameController : MonoBehaviour
     public static int Team1Goals => team1Goals;
     public static int Round => round;
     public static int Turn => turn;
+    private static string gameMode = "Game";
+    public static GameObject currentNPC;
+    public Button referee;
+    public Button goalCoach;
+    public Button shootCoach;
+    private static GameObject rival;
 
     void Start()
     {
-        team0Goals = 0;
-        team1Goals = 0;
-        round = 0;
-        loadExistingGame();
-        Goalie.CallGoalie(turn);
-        PenaltyTaker.CallPenaltyTaker(turn);
+        rival = GameObject.Find("Rival");
+        if(gameMode == "Game") {
+            team0Goals = 0;
+            team1Goals = 0;
+            round = 0;
+            loadExistingGame();
+            Goalie.CallGoalie(turn);
+            PenaltyTaker.CallPenaltyTaker(turn);
+            currentNPC = referee.gameObject;
+        } else if(gameMode == "Shooting") {
+            Goalie.CallGoalie(0);
+            PenaltyTaker.CallPenaltyTaker(0);
+            currentNPC = shootCoach.gameObject;
+        } else if(gameMode == "Goalie") {
+            Goalie.CallGoalie(1);
+            PenaltyTaker.CallPenaltyTaker(1);
+            currentNPC = goalCoach.gameObject;
+        }
+        HideButtons();
+        currentNPC.gameObject.SetActive(true);
+    }
+
+    private void HideButtons() {
+        referee.gameObject.SetActive(false);
+        goalCoach.gameObject.SetActive(false);
+        shootCoach.gameObject.SetActive(false);
     }
 
     //Saves the game when the player closes the game
@@ -82,12 +108,30 @@ public class GameController : MonoBehaviour
     }
 
     public static void GoalDetected() {
-        addGoal(turn);
-        switchTurn();
+        if(gameMode == "Game") {
+            addGoal(turn);
+            switchTurn();
+        } else if(gameMode == "Shooting") {
+            Goalie.CallGoalie(0);
+            PenaltyTaker.CallPenaltyTaker(0);
+            addGoal(0);
+        } else if(gameMode == "Goalie") {
+            Goalie.CallGoalie(1);
+            PenaltyTaker.CallPenaltyTaker(1);
+            addGoal(1);
+        }
     }
 
     public static void GoalMissed() {
-        switchTurn();
+        if(gameMode == "Game") {
+            switchTurn();
+        } else if(gameMode == "Shooting") {
+            Goalie.CallGoalie(0);
+            PenaltyTaker.CallPenaltyTaker(0);
+        } else if(gameMode == "Goalie") {
+            Goalie.CallGoalie(1);
+            PenaltyTaker.CallPenaltyTaker(1);
+        }
     }
 
     public static void RestartMatch() {
@@ -97,6 +141,8 @@ public class GameController : MonoBehaviour
         turn = 0;
         Goalie.CallGoalie(turn);
         PenaltyTaker.CallPenaltyTaker(turn);
+        currentNPC.gameObject.SetActive(true);
+        rival.GetComponent<NPCController>().Interact();
     }
 
     private static void CheckPenaltyShootoutStatus() {
@@ -120,5 +166,13 @@ public class GameController : MonoBehaviour
                 }
             }
         }
+    }
+
+    public static void SetMode(string mode) {
+        gameMode = mode;
+    } 
+
+    public static string GetMode() {
+        return gameMode;
     }
 }

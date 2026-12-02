@@ -8,8 +8,17 @@ public class Scoreboard : MonoBehaviour
 
     void Update()
     {
-        roundText.text = "Round " + (GameController.Round + 1) + " of 5";
-        scoreText.text = "Team 0: " + GameController.Team0Goals + "  -  Team 1: " + GameController.Team1Goals;
+        if(GameController.GetMode() == "Game") {
+            roundText.text = "Round " + (GameController.Round + 1) + " of 5";
+            scoreText.text = "Team A: " + GameController.Team0Goals + "  -  Team B: " + GameController.Team1Goals;
+        } else if(GameController.GetMode() == "Shooting") {
+            roundText.text = "Shooting Practice";
+            scoreText.text = "Goals Scored: " + GameController.Team0Goals;
+        } else if(GameController.GetMode() == "Goalie") {
+            roundText.text = "Goalie Practice";
+            scoreText.text = "Goals Allowed: " + GameController.Team1Goals;
+        }
+        
     }
 
 

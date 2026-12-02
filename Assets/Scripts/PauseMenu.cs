@@ -31,6 +31,7 @@ public class PauseMenu : MonoBehaviour
 
     public void GoHome()
     {
+        GameController.currentNPC.gameObject.SetActive(false);
         Time.timeScale = 1f;
         isPaused = false;
         SceneManager.LoadScene(mainMenuSceneName);

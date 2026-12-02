@@ -9,12 +9,14 @@ public class PenaltyTaker : MonoBehaviour
     private static float maxAngle = 25f;
     private static float currentAngle = 0f;
     private float startTime;
+    private static float timer = 0f;
 
     void Awake() {
         inputActions = new InputSystem_Actions();
         inputActions.Player.Jump.performed += OnJumpPerformed;
         indicator = GameObject.Find("ShotIndicator");
         startTime = Time.time;
+        indicator.SetActive(false);
     }
 
     void FixedUpdate() {
@@ -22,6 +24,12 @@ public class PenaltyTaker : MonoBehaviour
             float sine = Mathf.Sin((Time.time - startTime) * 2f);
             currentAngle = sine * maxAngle;
             indicator.transform.localRotation = Quaternion.Euler(0f, currentAngle, 0f);
+        }
+        if(timer > 2f && timer < 3f) {
+            RandomShot();
+            timer = 3f;
+        } else {
+            timer += Time.deltaTime;
         }
     }
 
@@ -51,7 +59,7 @@ public class PenaltyTaker : MonoBehaviour
         if(turn == 0) {
             PlayerShot();
         } else if(turn == 1) {
-            RandomShot();
+            timer = 0f;
         }
     }
 

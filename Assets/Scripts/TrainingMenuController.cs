@@ -21,14 +21,15 @@ public class TrainingMenuController : MonoBehaviour
 
     public void StartGoalkeeping()
     {
-        // Your friend will connect the actual training function here.
-        Debug.Log("Starting Goalkeeping Training");
+        SceneManager.LoadScene("Stadium");
+        GameController.SetMode("Goalie");
     }
 
     public void StartShooting()
     {
-        // Your friend will connect the actual training function here.
-        Debug.Log("Starting Shooting Training");
+        SceneManager.LoadScene("Stadium");
+        GameController.SetMode("Shooting");
+
     }
 }
 
