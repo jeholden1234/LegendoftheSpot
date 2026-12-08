@@ -18,7 +18,7 @@ public class GameController : MonoBehaviour
     private static int team1Goals;
     private static int round;
     private static int turn;
-    private static int game;
+    public static int game;
     private static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
     //public variables making the variables read only and can't change them but accessible
     public static int Team0Goals => team0Goals;
@@ -167,7 +167,17 @@ public class GameController : MonoBehaviour
             int team1 = 5 - round;
             if (team0Goals > team1Goals + team1 || team1Goals > team0Goals + team0) {
                 // TODO: real game ending screen
-                Debug.Log("Game over...\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
+                if(team0Goals > team1Goals) {
+                    game++;
+                    Debug.Log("You won the round onto game: " + game + "\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
+                } else {
+                    Debug.Log("Game over...\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
+                    game = 0;
+                }
+                if(game > 5) {
+                    Debug.Log("You won!!!");
+                    game = 0;
+                }
                 matchEnded = true;
                 RestartMatch();
                 return;
@@ -176,6 +186,17 @@ public class GameController : MonoBehaviour
             if (round > 5) {
                 if (team0Goals != team1Goals) {
                     // TODO: real game ending screen
+                    if(team0Goals > team1Goals) {
+                        game++;
+                        Debug.Log("You won the round onto game: " + game + "\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
+                    } else {
+                        Debug.Log("Game over...\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
+                        game = 0;
+                    }
+                    if(game > 5) {
+                        Debug.Log("You won!!!");
+                        game = 0;
+                    }
                     Debug.Log("Game over...\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
                     matchEnded = true;
                     RestartMatch();

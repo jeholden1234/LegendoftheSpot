@@ -20,7 +20,7 @@ MonoBehaviour:
       nextNodeIndex: 1
     - choiceText: No thanks, I'm ready!
       nextNodeIndex: 2
-  - dialogueText: When it is your turn to save the ball, the referee will blow the whistle after two seconds. Use the arrow keys to move around the goal and attempt to stop the ball from going in.
+  - dialogueText: When it is your turn to save the ball, the referee will blow the whistle after two seconds. Use the arrow keys to move around the goal and SPACE to dive and attempt to stop the ball from going in.
     choices:
     - choiceText: Got it!
       nextNodeIndex: 2
