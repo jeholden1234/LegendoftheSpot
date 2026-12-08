@@ -18,13 +18,14 @@ public class GameController : MonoBehaviour
     private static int team1Goals;
     private static int round;
     private static int turn;
-    public static int game;
+    private static int game = 1;
     private static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
     //public variables making the variables read only and can't change them but accessible
     public static int Team0Goals => team0Goals;
     public static int Team1Goals => team1Goals;
     public static int Round => round;
     public static int Turn => turn;
+    public static int Game => game;
     private static string gameMode = "Game";
     public static GameObject currentNPC;
     public Button referee;
@@ -197,7 +198,6 @@ public class GameController : MonoBehaviour
                         Debug.Log("You won!!!");
                         game = 0;
                     }
-                    Debug.Log("Game over...\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
                     matchEnded = true;
                     RestartMatch();
                     return;

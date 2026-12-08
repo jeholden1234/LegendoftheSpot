@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 public class Goalie : MonoBehaviour
 {
-    private static Vector3 startPos = new Vector3(0f, 1.6f, 11f);
+    private static Vector3 startPos = new Vector3(0f, 1.7f, 11f);
     private static bool saving = false;
     private Vector3 moveDirection;
     private static GameObject goalkeeper;
@@ -18,18 +18,13 @@ public class Goalie : MonoBehaviour
     private static bool chasingBall = false;
     private static Rigidbody ballRb;
     private float diveSpeed = 2f;
-    private float trackSpeed = 5f;
+    private float trackSpeed = 2f;
     private float minX = -3.5f;
     private float maxX = 3.5f;
 
     private void Awake() {
         controller = GetComponent<CharacterController>();
         inputActions = new InputSystem_Actions();
-        ball = GameObject.Find("Ball").transform;
-        goalkeeper = GameObject.Find("Goalie");
-    }
-
-    void Start() {
         ball = GameObject.Find("Ball").transform;
         goalkeeper = GameObject.Find("Goalie");
     }
@@ -100,7 +95,7 @@ public class Goalie : MonoBehaviour
 
             if (chasingBall) {
                 float directionX = Mathf.Sign(ballRb.transform.position.x - transform.position.x);
-                float newX = transform.position.x + directionX * trackSpeed * Time.deltaTime;
+                float newX = transform.position.x + directionX * (trackSpeed * GameController.Game) * Time.deltaTime;
                 newX = Mathf.Clamp(newX, minX, maxX);
                 transform.position = new Vector3(newX, transform.position.y, transform.position.z);
             }

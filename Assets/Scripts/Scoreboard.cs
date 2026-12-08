@@ -9,7 +9,7 @@ public class Scoreboard : MonoBehaviour
     void Update()
     {
         if(GameController.GetMode() == "Game") {
-            if(GameController.Round > 5) {
+            if(GameController.Round > 4) {
                 roundText.text = "SUDDEN DEATH";
             } else {
                 roundText.text = "Round " + (GameController.Round + 1) + " of 5";
