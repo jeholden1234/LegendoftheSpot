@@ -53,7 +53,6 @@ public class BallMovement : MonoBehaviour
         movement = set;
         if(set) {
             intialShot = true;
-            GoalDetection.Shot();
         }
     }
 }

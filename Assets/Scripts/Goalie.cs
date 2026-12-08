@@ -8,6 +8,8 @@ public class Goalie : MonoBehaviour
     private static bool saving = false;
     private Vector3 moveDirection;
     private static float speed = 5f;
+    private static float timer;
+    private static bool dive;
     private CharacterController controller;
     private InputSystem_Actions inputActions;
 
@@ -20,10 +22,12 @@ public class Goalie : MonoBehaviour
         inputActions.Player.Enable();
         inputActions.Player.Move.performed += OnMove;
         inputActions.Player.Move.canceled += ctx => moveDirection = Vector3.zero;
+        inputActions.Player.Jump.performed += OnJumpPerformed;
     }
 
     private void OnDisable() {
         inputActions.Player.Move.performed -= OnMove;
+        inputActions.Player.Jump.performed -= OnJumpPerformed;
         inputActions.Player.Disable();
     }
 
@@ -31,12 +35,29 @@ public class Goalie : MonoBehaviour
         Vector2 input = context.ReadValue<Vector2>();
         moveDirection = new Vector3(input.x, 0, 0);
     }
+
+    private void OnJumpPerformed(InputAction.CallbackContext context)
+    {
+        if(saving && dive) {
+            speed *= 5;
+            timer = 0f;
+            dive = false;
+        }
+    }
     
     void FixedUpdate() {
         if(saving) {
             if (moveDirection != Vector3.zero) {
                 Vector3 move = transform.right * moveDirection.x + transform.forward * moveDirection.z;
                 controller.Move(move * speed * Time.deltaTime);
+            }
+            if(timer < .25f) {
+                timer += Time.deltaTime;
+            } else if(timer < 1f) {
+                speed = 1f;
+                timer += Time.deltaTime;
+            } else {
+                speed = 5f;
             }
         }
     }
@@ -48,6 +69,7 @@ public class Goalie : MonoBehaviour
             RandomSave();
         } else if(turn == 1) {
             PlayerSave();
+            dive = true;
         }
     }
 

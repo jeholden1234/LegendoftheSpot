@@ -34,6 +34,7 @@ public class GameController : MonoBehaviour
     private static bool waitingForNextRound = false;
     private static bool matchEnded = false;
     private static float timer;
+    private static bool switched = false;
 
     void Start()
     {
@@ -96,6 +97,7 @@ public class GameController : MonoBehaviour
     }
 
     private static void switchTurn(){
+        switched = true;
         if (turn == 0){
             turn = 1;
             Goalie.CallGoalie(turn);
@@ -139,12 +141,13 @@ public class GameController : MonoBehaviour
     }
 
     public static void GoalMissed() {
+        switched = false;
         timer = 0f;
     }
 
     public static void RestartMatch() {
         if(gameMode == "Game") {
-            Debug.Log("Restarting game");
+            switched = true;
             team0Goals = 0;
             team1Goals = 0;
             round = 0;
@@ -197,6 +200,9 @@ public class GameController : MonoBehaviour
     }
 
     public void FixedUpdate() {
+        if(switched) {
+            timer = 4f;
+        }
         if(timer < 2f) {
             timer += Time.deltaTime;
         } else {
