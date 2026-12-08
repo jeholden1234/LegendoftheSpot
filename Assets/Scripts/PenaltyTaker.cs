@@ -30,7 +30,6 @@ public class PenaltyTaker : MonoBehaviour
         instance = this; // Registers this PenaltyTaker so RandomShot can play audio
 
         inputActions = new InputSystem_Actions();
-        inputActions.Player.Jump.performed += OnJumpPerformed;
         indicator = GameObject.Find("ShotIndicator");
         startTime = Time.time;
         indicator.SetActive(false);
@@ -64,11 +63,15 @@ public class PenaltyTaker : MonoBehaviour
 
     private void OnJumpPerformed(InputAction.CallbackContext context)
     {
+        if(!shooting) {
+            return;
+        }
         if(shooting) {
             // TODO: types of shots for player to choose from
             BallMovement.SetBallMovement(true, new Vector3(currentAngle * 10, Random.Range(10f, 150f), Random.Range(250f, 1500f)), Random.Range(-3f, 3f));
             PlayRandomKickSound();
             indicator.SetActive(false);
+            shooting = false;
         }
     }
 

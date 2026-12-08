@@ -41,6 +41,7 @@ public class GameController : MonoBehaviour
     {
         rival = GameObject.Find("Rival");
         if(gameMode == "Game") {
+            game = 1;
             team0Goals = 0;
             team1Goals = 0;
             round = 0;
@@ -170,7 +171,7 @@ public class GameController : MonoBehaviour
                 // TODO: real game ending screen
                 if(team0Goals > team1Goals) {
                     game++;
-                    Debug.Log("You won the round onto game: " + game + "\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
+                    Debug.Log("You won the round on to game: " + game + "\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
                 } else {
                     Debug.Log("Game over...\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
                     game = 0;
@@ -184,25 +185,23 @@ public class GameController : MonoBehaviour
                 return;
             }
         } else {
-            if (round > 5) {
-                if (team0Goals != team1Goals) {
-                    // TODO: real game ending screen
-                    if(team0Goals > team1Goals) {
-                        game++;
-                        Debug.Log("You won the round onto game: " + game + "\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
-                    } else {
-                        Debug.Log("Game over...\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
-                        game = 0;
-                    }
-                    if(game > 5) {
-                        Debug.Log("You won!!!");
-                        game = 0;
-                    }
-                    matchEnded = true;
-                    RestartMatch();
-                    return;
+            if (team0Goals != team1Goals) {
+                // TODO: real game ending screen
+                if(team0Goals > team1Goals) {
+                    game++;
+                    Debug.Log("You won the round onto game: " + game + "\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
+                } else {
+                    Debug.Log("Game over...\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
+                    game = 0;
                 }
-            }
+                if(game > 5) {
+                    Debug.Log("You won!!!");
+                    game = 0;
+                }
+                matchEnded = true;
+                RestartMatch();
+                return;
+                }
         }
     }
 
