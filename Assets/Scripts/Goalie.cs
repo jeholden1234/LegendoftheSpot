@@ -29,7 +29,7 @@ public class Goalie : MonoBehaviour
 
     private void OnMove(InputAction.CallbackContext context) {
         Vector2 input = context.ReadValue<Vector2>();
-        moveDirection = new Vector3(input.x, 0, input.y);
+        moveDirection = new Vector3(input.x, 0, 0);
     }
     
     void FixedUpdate() {
