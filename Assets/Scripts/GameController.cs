@@ -9,6 +9,7 @@ public class GameSavedData {
     public int team1Goals;
     public int round;
     public int turn;
+    public int game;
 }
 
 public class GameController : MonoBehaviour
@@ -17,6 +18,7 @@ public class GameController : MonoBehaviour
     private static int team1Goals;
     private static int round;
     private static int turn;
+    private static int game;
     private static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
     //public variables making the variables read only and can't change them but accessible
     public static int Team0Goals => team0Goals;
@@ -31,7 +33,7 @@ public class GameController : MonoBehaviour
     private static GameObject rival;
     private static bool waitingForNextRound = false;
     private static bool matchEnded = false;
-
+    private static float timer;
 
     void Start()
     {
@@ -40,6 +42,7 @@ public class GameController : MonoBehaviour
             team0Goals = 0;
             team1Goals = 0;
             round = 0;
+            game = 1;
             loadExistingGame();
             Goalie.CallGoalie(turn);
             PenaltyTaker.CallPenaltyTaker(turn);
@@ -57,15 +60,11 @@ public class GameController : MonoBehaviour
         currentNPC.gameObject.SetActive(true);
     }
 
-
-
     private void HideButtons() {
         referee.gameObject.SetActive(false);
         goalCoach.gameObject.SetActive(false);
         shootCoach.gameObject.SetActive(false);
     }
-
-
 
     //Saves the game when the player closes the game
     void OnApplicationQuit() {
@@ -80,6 +79,7 @@ public class GameController : MonoBehaviour
         team1Goals = data.team1Goals;
         round = data.round;
         turn = data.turn;
+        game = data.game;
         Debug.Log("Loaded game from " + SavePath);
     }
 
@@ -89,12 +89,11 @@ public class GameController : MonoBehaviour
             team0Goals = team0Goals,
             team1Goals = team1Goals,
             round = round,
-            turn = turn
+            turn = turn,
+            game = game
         };
         File.WriteAllText(SavePath, JsonUtility.ToJson(data, true));
     }
-
-
 
     private static void switchTurn(){
         if (turn == 0){
@@ -104,19 +103,17 @@ public class GameController : MonoBehaviour
         } else if (turn == 1) {
             turn = 0;
             round++;
-
             CheckPenaltyShootoutStatus();
             // Don't show the round popup if the match has ended
-            if (matchEnded) return;
-
+            if (matchEnded) {
+                return;
+            }
             if (!waitingForNextRound) {
                 waitingForNextRound = true;
                 RoundCompleteUI.Instance.ShowRoundComplete(round + 1);
             }
         }
     }
-
-
 
     private static void addGoal(int team) {
         if(team == 0) {
@@ -142,31 +139,23 @@ public class GameController : MonoBehaviour
     }
 
     public static void GoalMissed() {
-        if(gameMode == "Game") {
-            switchTurn();
-        } else if(gameMode == "Shooting") {
-            Goalie.CallGoalie(0);
-            PenaltyTaker.CallPenaltyTaker(0);
-        } else if(gameMode == "Goalie") {
-            Goalie.CallGoalie(1);
-            PenaltyTaker.CallPenaltyTaker(1);
-        }
+        timer = 0f;
     }
 
     public static void RestartMatch() {
-        team0Goals = 0;
-        team1Goals = 0;
-        round = 0;
-        turn = 0;
-        waitingForNextRound = false;
-        Goalie.CallGoalie(turn);
-        PenaltyTaker.CallPenaltyTaker(turn);
-        currentNPC.gameObject.SetActive(true);
-        rival.GetComponent<NPCController>().Interact();
+        if(gameMode == "Game") {
+            Debug.Log("Restarting game");
+            team0Goals = 0;
+            team1Goals = 0;
+            round = 0;
+            turn = 0;
+            waitingForNextRound = false;
+            Goalie.CallGoalie(turn);
+            PenaltyTaker.CallPenaltyTaker(turn);
+            currentNPC.gameObject.SetActive(true);
+            rival.GetComponent<NPCController>().Interact();
+        }
     }
-
-
-
 
     private static void CheckPenaltyShootoutStatus(){
         matchEnded = false;
@@ -182,7 +171,6 @@ public class GameController : MonoBehaviour
             }
         } else {
             if (round > 5) {
-                // TODO: label sudden death
                 if (team0Goals != team1Goals) {
                     // TODO: real game ending screen
                     Debug.Log("Game over...\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
@@ -193,10 +181,6 @@ public class GameController : MonoBehaviour
             }
         }
     }
-
-
-
-
 
     public static void SetMode(string mode) {
         gameMode = mode;
@@ -212,7 +196,22 @@ public class GameController : MonoBehaviour
         PenaltyTaker.CallPenaltyTaker(turn);
     }
 
-
-
-
+    public void FixedUpdate() {
+        if(timer < 2f) {
+            timer += Time.deltaTime;
+        } else {
+            if(timer < 3f) {
+                timer = 4f;
+                if(gameMode == "Game") {
+                    switchTurn();
+                } else if(gameMode == "Shooting") {
+                    Goalie.CallGoalie(0);
+                    PenaltyTaker.CallPenaltyTaker(0);
+                } else if(gameMode == "Goalie") {
+                    Goalie.CallGoalie(1);
+                    PenaltyTaker.CallPenaltyTaker(1);
+                }
+            }
+        }
+    }
 }

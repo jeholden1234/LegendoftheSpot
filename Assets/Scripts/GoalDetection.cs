@@ -15,13 +15,13 @@ public class GoalDetection : MonoBehaviour
     }
     
     void FixedUpdate() {
-        if(timer > 0f && waiting && timer < 5f) {
+        if(timer > 0f && waiting && timer < 3f) {
             waiting = false;
         }
-        if(!scored && timer < 5f) {
+        if(!scored && timer < 3f) {
             timer += Time.deltaTime;
         }
-        if(timer >= 5f && !waiting) {
+        if(timer >= 3f && !waiting) {
             GameController.GoalMissed();
             waiting = true;
         }

@@ -34,6 +34,10 @@ public class BallMovement : MonoBehaviour
         if(other.gameObject.name == "missHitbox") {
             GameController.GoalMissed();
         }
+        if(other.gameObject.name == "Goalie") {
+            rb.AddForce(new Vector3(0f, 0f, -1000f), ForceMode.Force);
+            GameController.GoalMissed();
+        }
     }
 
     public static void ResetBall() {
