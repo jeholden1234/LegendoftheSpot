@@ -109,13 +109,6 @@ public class GameController : MonoBehaviour
             round++;
             CheckPenaltyShootoutStatus();
             // Don't show the round popup if the match has ended
-            if (matchEnded) {
-                return;
-            }
-            if (!waitingForNextRound) {
-                waitingForNextRound = true;
-                RoundCompleteUI.Instance.ShowRoundComplete(round + 1);
-            }
         }
     }
 
@@ -169,15 +162,16 @@ public class GameController : MonoBehaviour
             int team1 = 5 - round;
             if (team0Goals > team1Goals + team1 || team1Goals > team0Goals + team0) {
                 // TODO: real game ending screen
-                if(team0Goals > team1Goals) {
+                if (team0Goals > team1Goals) {
                     game++;
                     Debug.Log("You won the round on to game: " + game + "\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
+
+                    waitingForNextRound = true;
+                    RoundCompleteUI.Instance.ShowRoundComplete(game);
+                    matchEnded = true;
+                    return;
                 } else {
                     Debug.Log("Game over...\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
-                    game = 0;
-                }
-                if(game > 5) {
-                    Debug.Log("You won!!!");
                     game = 0;
                 }
                 matchEnded = true;
@@ -187,15 +181,16 @@ public class GameController : MonoBehaviour
         } else {
             if (team0Goals != team1Goals) {
                 // TODO: real game ending screen
-                if(team0Goals > team1Goals) {
+                if (team0Goals > team1Goals) {
                     game++;
-                    Debug.Log("You won the round onto game: " + game + "\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
+                    Debug.Log("You won the round on to game: " + game + "\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
+
+                    waitingForNextRound = true;
+                    RoundCompleteUI.Instance.ShowRoundComplete(game);
+                    matchEnded = true;
+                    return;
                 } else {
                     Debug.Log("Game over...\nTeam 0 goals: " + team0Goals + "\nTeam 1 goals: " + team1Goals);
-                    game = 0;
-                }
-                if(game > 5) {
-                    Debug.Log("You won!!!");
                     game = 0;
                 }
                 matchEnded = true;
@@ -204,6 +199,8 @@ public class GameController : MonoBehaviour
                 }
         }
     }
+
+
 
     public static void SetMode(string mode) {
         gameMode = mode;
@@ -215,8 +212,12 @@ public class GameController : MonoBehaviour
 
     public static void ContinueNextRound(){
         waitingForNextRound = false;
-        Goalie.CallGoalie(turn);
-        PenaltyTaker.CallPenaltyTaker(turn);
+
+        if (game > 5){
+            game = 1;
+        }
+
+        RestartMatch();
     }
 
     public void FixedUpdate() {

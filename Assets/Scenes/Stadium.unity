@@ -10267,6 +10267,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoundCompleteUI
   roundCompletePanel: {fileID: 1320331186}
+  roundCompleteText: {fileID: 1049055436}
 --- !u!1001 &1571068881
 PrefabInstance:
   m_ObjectHideFlags: 0
