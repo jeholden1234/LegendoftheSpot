@@ -54,7 +54,7 @@ public class PenaltyTaker : MonoBehaviour
 
     void FixedUpdate() {
         if (shooting) {
-            float sine = Mathf.Sin((Time.time - startTime) * 2f);
+            float sine = Mathf.Sin((Time.time - startTime) * GameController.Game);
             currentAngle = sine * maxAngle;
             indicator.transform.localRotation = Quaternion.Euler(0f, currentAngle, 0f);
         }
