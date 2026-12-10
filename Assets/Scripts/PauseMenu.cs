@@ -46,6 +46,7 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = 1f;
         isPaused = false;
         SceneManager.LoadScene(mainMenuSceneName);
+        SceneManager.UnloadSceneAsync("Stadium");
     }
 
     private void SetPaused(bool pause)

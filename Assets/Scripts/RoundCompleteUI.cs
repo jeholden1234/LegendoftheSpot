@@ -18,6 +18,9 @@ public class RoundCompleteUI : MonoBehaviour {
 
     public void ShowRoundComplete(int nextGame) {
         switch (nextGame) {
+            case 1:
+                roundCompleteText.text = "You lost! Better luck next time...";
+                break;
             case 2:
                 roundCompleteText.text = "ADVANCED TO THE ROUND OF 16!";
                 break;

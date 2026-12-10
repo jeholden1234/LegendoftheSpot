@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -13,8 +14,21 @@ public class PenaltyTaker : MonoBehaviour
     private static float maxAngle = 25f;
     private static float currentAngle = 0f;
     private float startTime;
-    private static float timer = 0f;
+    private static float timer = 3f;
+    
+    private static Camera mainCam;
+    private static Vector3 penaltySpotPos;
+    private static Coroutine walkUpCoroutine;
 
+    private static readonly Vector3 camStartPos = new Vector3(0f, 5f, -30f);
+    private static readonly Quaternion camStartRot = Quaternion.Euler(15f, 0f, 0f);
+    private const float camStartFov = 48f;
+
+    private static readonly Vector3 camEndPos = new Vector3(0f, 3f, -20f);
+    private static readonly Quaternion camEndRot = Quaternion.Euler(0f, 0f, 0f);
+    private const float camEndFov = 24f; 
+
+    private const float walkDuration = 8f;
 
     private static void PlayRandomKickSound()
     {
@@ -24,27 +38,31 @@ public class PenaltyTaker : MonoBehaviour
             instance.kickAudioSource.PlayOneShot(instance.kickSounds[randomIndex]);
         }
     }
-
-
+    
     void Awake() {
-        instance = this; // Registers this PenaltyTaker so RandomShot can play audio
-
+        instance = this;
         inputActions = new InputSystem_Actions();
         indicator = GameObject.Find("ShotIndicator");
         startTime = Time.time;
         indicator.SetActive(false);
+        GameObject camObj = GameObject.Find("Main Camera");
+        if (camObj != null) {
+            mainCam = camObj.GetComponent<Camera>();
+        }
+        penaltySpotPos = transform.position;
     }
 
     void FixedUpdate() {
-        if(shooting) {
+        if (shooting) {
             float sine = Mathf.Sin((Time.time - startTime) * 2f);
             currentAngle = sine * maxAngle;
             indicator.transform.localRotation = Quaternion.Euler(0f, currentAngle, 0f);
         }
-        if(timer > 2f && timer < 3f) {
+        if (Goalie.IsWalkingUp) return;
+        if (timer > 2f && timer < 3f) {
             RandomShot();
             timer = 3f;
-        } else {
+        } else if (timer <= 2f) {
             timer += Time.deltaTime;
         }
     }
@@ -63,31 +81,76 @@ public class PenaltyTaker : MonoBehaviour
 
     private void OnJumpPerformed(InputAction.CallbackContext context)
     {
-        if(!shooting) {
+        if (!shooting) {
             return;
         }
-        if(shooting) {
-            // TODO: types of shots for player to choose from
-            BallMovement.SetBallMovement(true, new Vector3(currentAngle * 10, Random.Range(10f, 150f), Random.Range(250f, 1500f)), Random.Range(-3f, 3f));
-            PlayRandomKickSound();
-            indicator.SetActive(false);
-            shooting = false;
-        }
+        BallMovement.SetBallMovement(true, new Vector3(currentAngle * 10, Random.Range(10f, 150f), Random.Range(250f, 1500f)), Random.Range(-3f, 3f));
+        PlayRandomKickSound();
+        indicator.SetActive(false);
+        shooting = false;
     }
 
     public static void CallPenaltyTaker(int turn) {
         BallMovement.ResetBall();
-        if(turn == 0) {
+        if (walkUpCoroutine != null && instance != null) {
+            instance.StopCoroutine(walkUpCoroutine);
+            walkUpCoroutine = null;
+        }
+
+        if (turn == 0) {
+            timer = 3f;
             PlayerShot();
-        } else if(turn == 1) {
+        } else if (turn == 1) {
+            shooting = false;
+            indicator.SetActive(false);
+            if (instance != null) {
+                instance.transform.position = penaltySpotPos;
+            }
             timer = 0f;
         }
     }
 
     private static void PlayerShot() {
+        shooting = false;
+        indicator.SetActive(false);
+        BallMovement.SetBallMovement(false, Vector3.zero, 0f);
+        if (instance != null) {
+            walkUpCoroutine = instance.StartCoroutine(WalkUpRoutine());
+        }
+    }
+
+    private static IEnumerator WalkUpRoutine() {
+        Vector3 takerStartPos = penaltySpotPos + new Vector3(0f, 0f, -10f);
+        float elapsed = 0f;
+        if (mainCam != null) {
+            mainCam.transform.position = camStartPos;
+            mainCam.transform.rotation = camStartRot;
+            mainCam.fieldOfView = camStartFov;
+        }
+        instance.transform.position = takerStartPos;
+        while (elapsed < walkDuration) {
+            elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / walkDuration));
+            if (mainCam != null) {
+                mainCam.transform.position = Vector3.Lerp(camStartPos, camEndPos, t);
+                mainCam.transform.rotation = Quaternion.Slerp(camStartRot, camEndRot, t);
+                mainCam.fieldOfView = Mathf.Lerp(camStartFov, camEndFov, t);
+            }
+
+            instance.transform.position = Vector3.Lerp(takerStartPos, penaltySpotPos, t);
+
+            yield return null;
+        }
+        if (mainCam != null) {
+            mainCam.transform.position = camEndPos;
+            mainCam.transform.rotation = camEndRot;
+            mainCam.fieldOfView = camEndFov;
+        }
+        instance.transform.position = penaltySpotPos;
+        instance.startTime = Time.time;
         indicator.SetActive(true);
         shooting = true;
-        BallMovement.SetBallMovement(false, new Vector3(0f, 0f, 0f), 0f);
+        walkUpCoroutine = null;
     }
 
     private static void RandomShot() {

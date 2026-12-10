@@ -1,8 +1,10 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class Goalie : MonoBehaviour
 {
+    private static Goalie instance;
     private static Vector3 startPos = new Vector3(0f, 1.7f, 11f);
     private static bool saving = false;
     private Vector3 moveDirection;
@@ -22,7 +24,19 @@ public class Goalie : MonoBehaviour
     private float minX = -3.5f;
     private float maxX = 3.5f;
 
+    public static bool IsWalkingUp { get; private set; } = false;
+    private static Coroutine walkUpCoroutine;
+
+    private static readonly Vector3 walkStartPos = new Vector3(10f, 1.7f, 9.2f);
+    private static readonly Vector3 walkMidPos = new Vector3(0f, 1.7f, 9.2f);
+    private static readonly Vector3 camStartPos = new Vector3(10f, 3f, -20f);
+    private static readonly Vector3 camEndPos = new Vector3(0f, 2f, -20f);
+    private const float camStartFov = 24;
+    private const float camEndFov = 15f;
+    private const float walkDuration = 4.5f;
+
     private void Awake() {
+        instance = this;
         controller = GetComponent<CharacterController>();
         inputActions = new InputSystem_Actions();
         ball = GameObject.Find("Ball").transform;
@@ -49,7 +63,7 @@ public class Goalie : MonoBehaviour
 
     private void OnJumpPerformed(InputAction.CallbackContext context)
     {
-        if(saving && dive) {
+        if (saving && dive) {
             speed *= 5;
             timer = 0f;
             dive = false;
@@ -57,20 +71,22 @@ public class Goalie : MonoBehaviour
     }
     
     void FixedUpdate() {
-        if(saving) {
-            if (moveDirection != Vector3.zero) {
+        if (IsWalkingUp) return;
+
+        if (saving) {
+            if (moveDirection != Vector3.zero && controller != null && controller.enabled) {
                 Vector3 move = transform.right * moveDirection.x + transform.forward * moveDirection.z;
                 controller.Move(move * speed * Time.deltaTime);
             }
-            if(timer < .25f) {
+            if (timer < .25f) {
                 timer += Time.deltaTime;
-            } else if(timer < 1f) {
+            } else if (timer < 1f) {
                 speed = 1f;
                 timer += Time.deltaTime;
             } else {
                 speed = 5f;
             }
-        } else if(timer > 0.5f){
+        } else if (timer > 0.5f) {
             if (!diving && !chasingBall) {
                 if (ballRb != null && ballRb.linearVelocity.magnitude > 0.5f)
                 {
@@ -105,13 +121,97 @@ public class Goalie : MonoBehaviour
     }
 
     public static void CallGoalie(int turn) {
-        goalkeeper.transform.position = startPos;
-        if(turn == 0) {
-            RandomSave();
-        } else if(turn == 1) {
-            PlayerSave();
-            dive = true;
+        if (walkUpCoroutine != null && instance != null) {
+            instance.StopCoroutine(walkUpCoroutine);
+            walkUpCoroutine = null;
         }
+        IsWalkingUp = false;
+
+        if (turn == 0) {
+            SetGoaliePosition(startPos);
+            RandomSave();
+        } else if (turn == 1) {
+            saving = false;
+            dive = false;
+            speed = 5f;
+            if (instance != null) {
+                walkUpCoroutine = instance.StartCoroutine(GoalieWalkUpRoutine());
+            } else {
+                SetGoaliePosition(startPos);
+                PlayerSave();
+                dive = true;
+            }
+        }
+    }
+
+    private static void SetGoaliePosition(Vector3 pos) {
+        if (instance != null && instance.controller != null) {
+            instance.controller.enabled = false;
+            goalkeeper.transform.position = pos;
+            instance.controller.enabled = true;
+        } else if (goalkeeper != null) {
+            goalkeeper.transform.position = pos;
+        }
+    }
+
+    private static IEnumerator GoalieWalkUpRoutine() {
+        IsWalkingUp = true;
+        Camera cam = Camera.main;
+        float elapsed = 0f;
+
+        SetGoaliePosition(walkStartPos);
+        Vector3 previousPos = walkStartPos;
+
+        if (cam != null) {
+            cam.transform.position = camStartPos;
+            cam.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+            cam.fieldOfView = camStartFov;
+        }
+
+        while (elapsed < walkDuration) {
+            elapsed += Time.deltaTime;
+            float progress = Mathf.Clamp01(elapsed / walkDuration);
+            Vector3 targetPos;
+
+            if (progress < 0.50f) {
+                float t = Mathf.SmoothStep(0f, 1f, progress / 0.50f);
+                targetPos = Vector3.Lerp(walkStartPos, walkMidPos, t);
+            } else if (progress < 0.65f) {
+                float t = Mathf.SmoothStep(0f, 1f, (progress - 0.50f) / 0.15f);
+                targetPos = Vector3.Lerp(walkMidPos, startPos, t);
+            } else {
+                float hopPhase = (progress - 0.65f) / 0.35f;
+                float hopY = Mathf.Abs(Mathf.Sin(hopPhase * Mathf.PI * 2f)) * 0.35f;
+                float hopX = Mathf.Sin(hopPhase * Mathf.PI * 2f) * 0.45f;
+                targetPos = new Vector3(startPos.x + hopX, startPos.y + hopY, startPos.z);
+            }
+
+            if (instance.controller != null && instance.controller.enabled) {
+                instance.controller.Move(targetPos - previousPos);
+            } else {
+                goalkeeper.transform.position = targetPos;
+            }
+            previousPos = targetPos;
+
+            float camT = Mathf.SmoothStep(0f, 1f, progress);
+            if (cam != null) {
+                cam.transform.position = Vector3.Lerp(camStartPos, camEndPos, camT);
+                cam.fieldOfView = Mathf.Lerp(camStartFov, camEndFov, camT);
+            }
+
+            yield return null;
+        }
+
+        SetGoaliePosition(startPos);
+        if (cam != null) {
+            cam.transform.position = camEndPos;
+            cam.fieldOfView = camEndFov;
+        }
+
+        IsWalkingUp = false;
+        walkUpCoroutine = null;
+        PlayerSave();
+        dive = true;
     }
 
     private static void RandomSave() {
@@ -119,7 +219,7 @@ public class Goalie : MonoBehaviour
         saving = false;
         float x = Random.Range(-3.5f, 3.5f);
         diveTarget = new Vector3(x, 1.6f, 11f);
-        goalkeeper.transform.position = startPos;
+        SetGoaliePosition(startPos);
         diving = false;
         chasingBall = false;
         ballRb = GameObject.Find("Ball").GetComponent<Rigidbody>();

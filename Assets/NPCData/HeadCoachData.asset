@@ -20,7 +20,7 @@ MonoBehaviour:
       nextNodeIndex: 1
     - choiceText: No thanks, I'm ready!
       nextNodeIndex: 2
-  - dialogueText: Click PLAY to start a game, click TRAINING to practice, and press ESCAPE during gameplay to open the pause menu.
+  - dialogueText: Click PLAY to start a game, click TRAINING to practice, and press ESCAPE during gameplay to open the pause menu. Your goal is to advance through the tournament of 32 teams and become the Legend of the Spot!
     choices:
     - choiceText: Got it!
       nextNodeIndex: 2
